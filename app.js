@@ -4,6 +4,7 @@ function readStored(key,fallback){try{const value=JSON.parse(localStorage.getIte
 let goals={...defaults,...readStored('nt-goals',{})};
 let data=readStored('nt-days',{});
 let favorites=readStored('nt-favorites',[]);
+let mealFavorites=readStored('nt-meal-favorites',[]);
 let selectedDate=isoDate(new Date()), pendingFood=null, editingFoodId=null, foodValuesPer100=false;
 const meals=['Petit-déjeuner','Déjeuner','Dîner','Collation'];
 function isoDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
@@ -28,7 +29,17 @@ function render(){
   $('caloriePercent').textContent=Math.round(pct)+' %';
   $('calorieRemaining').textContent=t.calories<=goals.calories?`${Math.round(goals.calories-t.calories)} kcal restantes`:`${Math.round(t.calories-goals.calories)} kcal au-dessus de l'objectif`;
   for(const k of ['protein','carbs','fat']){$(k+'Now').textContent=fmt(t[k])+' g';setProgressBar(k+'Bar',t[k],goals[k]);$(k+'Meta').textContent=`Objectif : ${goals[k]} g`}
-  $('mealList').innerHTML=meals.map(m=>{const group=items.filter(x=>x.meal===m),sum=totals(group);return `<section class="meal-group"><div class="meal-title"><span>${m}</span><small>${Math.round(sum.calories)} kcal</small></div>${group.length?group.map(x=>`<div class="food-row editable-food" data-edit-id="${x.id}" role="button" tabindex="0" aria-label="Modifier ${esc(x.name)}"><div><strong>${esc(x.name)}</strong><small>${x.qty} g · P ${fmt(x.protein)} g · G ${fmt(x.carbs)} g · L ${fmt(x.fat)} g</small></div><div class="food-kcal">${Math.round(x.calories)} kcal <button class="copy-food" data-id="${x.id}" aria-label="Copier vers un autre repas" title="Copier vers un autre repas">⧉</button><button class="remove-food" data-id="${x.id}" aria-label="Supprimer">×</button></div></div>`).join(''):'<div class="empty">Aucun aliment ajouté</div>'}</section>`}).join('');
+  $('mealList').innerHTML=meals.map(m=>{const group=items.filter(x=>x.meal===m),sum=totals(group);return `<section class="meal-group"><div class="meal-title"><span>${m}</span><div class="meal-title-tools">${group.length?`<button type="button" class="save-meal-favorite" data-meal="${esc(m)}" aria-label="Enregistrer ${esc(m)} en favori" title="Enregistrer ce repas en favori">☆</button>`:''}<small>${Math.round(sum.calories)} kcal</small></div></div>${group.length?group.map(x=>`<div class="food-row editable-food" data-edit-id="${x.id}" role="button" tabindex="0" aria-label="Modifier ${esc(x.name)}"><div><strong>${esc(x.name)}</strong><small>${x.qty} g · P ${fmt(x.protein)} g · G ${fmt(x.carbs)} g · L ${fmt(x.fat)} g</small></div><div class="food-kcal">${Math.round(x.calories)} kcal <button class="copy-food" data-id="${x.id}" aria-label="Copier vers un autre repas" title="Copier vers un autre repas">⧉</button><button class="remove-food" data-id="${x.id}" aria-label="Supprimer">×</button></div></div>`).join(''):'<div class="empty">Aucun aliment ajouté</div>'}</section>`}).join('');
+  document.querySelectorAll('.save-meal-favorite').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const meal=b.dataset.meal, group=day().filter(x=>x.meal===meal);
+    if(!group.length)return;
+    pendingMealFavorite={meal,items:group.map(({id,...item})=>({...item}))};
+    $('mealFavoriteName').value=meal+' habituel';
+    $('mealFavoriteType').value=meal;
+    $('saveMealFavoriteCount').textContent=`${group.length} aliment${group.length>1?'s':''} · ${Math.round(totals(group).calories)} kcal`;
+    $('saveMealFavoriteDialog').showModal();
+  });
   document.querySelectorAll('.remove-food').forEach(b=>b.onclick=e=>{e.stopPropagation();data[selectedDate]=day().filter(x=>x.id!==b.dataset.id);save();render()});
   document.querySelectorAll('.copy-food').forEach(b=>b.onclick=e=>{
     e.stopPropagation();
@@ -118,16 +129,38 @@ function currentEditedFood(){
 }
 function renderFavorites(){
   const list=$('favoritesList');if(!list)return;
-  $('favoritesEmpty').hidden=favorites.length>0;
-  list.innerHTML=favorites.map((item,index)=>`<div class="favorite-item"><div class="favorite-item-info"><strong>${esc(item.name)}</strong><small>${item.qty} g · ${Math.round(item.calories)} kcal · P ${fmt(item.protein)} g · G ${fmt(item.carbs)} g · L ${fmt(item.fat)} g</small></div><div class="favorite-item-actions"><select class="favorite-meal" data-index="${index}" aria-label="Choisir le repas"><option>Petit-déjeuner</option><option>Déjeuner</option><option>Dîner</option><option>Collation</option></select><button type="button" class="favorite-add" data-index="${index}" aria-label="Ajouter ${esc(item.name)}">＋</button></div></div>`).join('');
+  $('favoritesEmpty').hidden=(favorites.length+mealFavorites.length)>0;
+  const foodHtml=favorites.map((item,index)=>`<div class="favorite-item"><div class="favorite-item-info"><strong>☆ ${esc(item.name)}</strong><small>${item.qty} g · ${Math.round(item.calories)} kcal · P ${fmt(item.protein)} g · G ${fmt(item.carbs)} g · L ${fmt(item.fat)} g</small></div><div class="favorite-item-actions"><select class="favorite-meal" data-index="${index}" aria-label="Choisir le repas"><option>Petit-déjeuner</option><option>Déjeuner</option><option>Dîner</option><option>Collation</option></select><button type="button" class="favorite-add" data-index="${index}" aria-label="Ajouter ${esc(item.name)}">＋</button></div></div>`).join('');
+  const presetHtml=mealFavorites.map((preset,index)=>`<div class="favorite-item preset-favorite"><div class="favorite-item-info"><strong>🍽️ ${esc(preset.name)}</strong><small>${esc(preset.type==='plat'?'Plat':preset.type)} · ${preset.items.length} aliment${preset.items.length>1?'s':''} · ${Math.round(totals(preset.items).calories)} kcal</small><small>${preset.items.map(x=>esc(x.name)+' ('+x.qty+' g)').join(' · ')}</small></div><div class="favorite-item-actions">${preset.type==='plat'?`<select class="preset-target-meal" data-index="${index}" aria-label="Choisir le repas"><option>Petit-déjeuner</option><option>Déjeuner</option><option>Dîner</option><option>Collation</option></select>`:`<span class="preset-meal-tag">${esc(preset.type)}</span>`}<button type="button" class="favorite-add-preset" data-index="${index}" aria-label="Ajouter ${esc(preset.name)}">＋</button></div></div>`).join('');
+  list.innerHTML=foodHtml+presetHtml;
   document.querySelectorAll('.favorite-add').forEach(btn=>btn.onclick=()=>{
     const item=favorites[Number(btn.dataset.index)];if(!item)return;
     const select=document.querySelector(`.favorite-meal[data-index="${btn.dataset.index}"]`);
     const meal=select?select.value:'Petit-déjeuner';
-    const copy={...item,meal,id:(crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`)};
-    data[selectedDate]=[...(data[selectedDate]||[]),copy];save();render();$('favoritesDialog').close();
+    data[selectedDate]=[...(data[selectedDate]||[]),{...item,meal,id:(crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`)}];
+    save();render();$('favoritesDialog').close();
+  });
+  document.querySelectorAll('.favorite-add-preset').forEach(btn=>btn.onclick=()=>{
+    const preset=mealFavorites[Number(btn.dataset.index)];if(!preset)return;
+    const select=document.querySelector(`.preset-target-meal[data-index="${btn.dataset.index}"]`);
+    const targetMeal=preset.type==='plat'?(select?select.value:'Déjeuner'):preset.type;
+    const copies=preset.items.map((item,index)=>({...item,meal:targetMeal,id:(crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${index}-${Math.random().toString(36).slice(2)}`)}));
+    data[selectedDate]=[...(data[selectedDate]||[]),...copies];save();render();$('favoritesDialog').close();
   });
 }
+let pendingMealFavorite=null;
+function closeSaveMealFavorite(){ $('saveMealFavoriteDialog').close(); pendingMealFavorite=null; }
+$('closeSaveMealFavorite').onclick=closeSaveMealFavorite;
+$('cancelSaveMealFavorite').onclick=closeSaveMealFavorite;
+$('confirmSaveMealFavorite').onclick=()=>{
+  if(!pendingMealFavorite)return;
+  const name=$('mealFavoriteName').value.trim();if(!name){$('mealFavoriteName').focus();return}
+  const type=$('mealFavoriteType').value;
+  mealFavorites.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,type,items:pendingMealFavorite.items.map(x=>({...x}))});
+  localStorage.setItem('nt-meal-favorites',JSON.stringify(mealFavorites));
+  closeSaveMealFavorite();
+  if($('favoritesDialog').open)renderFavorites();
+};
 $('openFavorites').onclick=()=>{renderFavorites();$('favoritesDialog').showModal()};
 $('closeFavorites').onclick=()=>$('favoritesDialog').close();
 $('toggleFoodFavorite').onclick=()=>{

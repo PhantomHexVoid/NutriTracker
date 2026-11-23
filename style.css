@@ -170,3 +170,13 @@ body[data-theme="dark"] .backup-panel{background:#17251e;border-color:#34483d}
 
 /* V2.3.7 — signature discrète sous le nom */
 .topbar .brand-byline{font-size:11px;font-weight:600;letter-spacing:1.7px;color:#b8d2c4;margin-top:3px;opacity:.88}
+
+/* V2.3.8 — favoris composés / repas types */
+.meal-title-tools{display:flex;align-items:center;gap:9px}
+.save-meal-favorite{width:30px;height:30px;display:grid;place-items:center;border:1px solid #526b5b;border-radius:9px;background:#20372c;color:#f2d66b;font-size:21px;line-height:1;padding:0}
+.save-meal-favorite:active{background:#3b4b2a}
+.favorite-form-label{display:flex;flex-direction:column;gap:7px;margin:12px 0;color:#b8c9bf;font-size:13px;font-weight:650}
+.favorite-form-label input,.favorite-form-label select{width:100%;min-height:48px;padding:10px 13px;border:1px solid #3b5a48;border-radius:12px;background:#101d17;color:#edf4ef;font:inherit;font-size:16px}
+.preset-meal-tag{display:flex;align-items:center;flex:1;color:#b9d6c5;font-size:12px;font-weight:650}
+.favorite-add-preset{width:42px;height:42px;border:0;border-radius:12px;background:#245b3b;color:#fff;font-size:24px;font-weight:700}
+.preset-favorite .favorite-item-info small+small{margin-top:3px;line-height:1.45}

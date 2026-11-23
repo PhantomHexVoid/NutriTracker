@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="NutriTrack">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png?v=231">
-  <link rel="stylesheet" href="style.css?v=2371">
+  <link rel="stylesheet" href="style.css?v=2381">
   <title>NutriTrack</title>
 </head>
 <body>
@@ -170,8 +170,20 @@
         <div><div class="eyebrow">TA SÉLECTION</div><h2>Mes favoris</h2></div>
         <button type="button" class="close-btn" id="closeFavorites" aria-label="Fermer">×</button>
       </div>
-      <p class="copy-dialog-hint" id="favoritesEmpty" hidden>Aucun favori pour le moment. Ouvre un aliment déjà enregistré et touche l’étoile pour l’ajouter.</p>
+      <p class="copy-dialog-hint" id="favoritesEmpty" hidden>Aucun favori pour le moment. Tu peux ajouter un aliment avec l’étoile ou enregistrer un repas complet depuis le journal.</p>
       <div id="favoritesList" class="favorites-list"></div>
+    </div>
+  </dialog>
+
+
+  <dialog id="saveMealFavoriteDialog" class="copy-dialog favorites-dialog">
+    <div class="dialog-shell">
+      <div class="dialog-head"><div><div class="eyebrow">NOUVEAU FAVORI</div><h2>Enregistrer ce repas</h2></div><button class="close-btn" id="closeSaveMealFavorite" aria-label="Fermer">×</button></div>
+      <p class="copy-dialog-hint" id="saveMealFavoriteCount"></p>
+      <label class="favorite-form-label">Nom du favori<input id="mealFavoriteName" type="text" maxlength="60" placeholder="Ex. : Petit-déjeuner habituel"></label>
+      <label class="favorite-form-label">Type<select id="mealFavoriteType"><option value="plat">Plat (à placer dans le repas de ton choix)</option><option value="Petit-déjeuner">Petit-déjeuner</option><option value="Déjeuner">Déjeuner</option><option value="Dîner">Dîner</option><option value="Collation">Collation</option></select></label>
+      <p class="copy-dialog-note">Les aliments et leurs quantités exactes seront enregistrés.</p>
+      <div class="copy-dialog-actions"><button class="secondary-btn" id="cancelSaveMealFavorite">Annuler</button><button class="primary-btn" id="confirmSaveMealFavorite">Enregistrer</button></div>
     </div>
   </dialog>
 
@@ -190,6 +202,6 @@
   </div>
   <script>setTimeout(()=>{const s=document.getElementById("splash");if(s)s.classList.add("hide")},4000);</script>
   <script src="https://unpkg.com/@zxing/browser@0.1.5"></script>
-  <script src="app.js?v=237"></script>
+  <script src="app.js?v=238"></script>
 </body>
 </html>

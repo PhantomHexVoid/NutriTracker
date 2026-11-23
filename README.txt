@@ -119,3 +119,5 @@ V2.3.6 : gestion des aliments favoris via une étoile dans la barre des repas et
 V2.3.6 : correction de la fermeture du bloc d’en-tête de la fenêtre aliment, qui provoquait un décalage horizontal de tout le formulaire sur iPhone. Les favoris et les données locales sont conservés.
 
 V2.3.7 : correction de l’affichage de l’étoile Favoris dans la fenêtre de modification : le bouton est maintenant activé et visible pour un aliment déjà enregistré.
+
+V2.3.8 : possibilité d’enregistrer le contenu complet d’un repas en favori, comme plat réutilisable ou repas type (petit-déjeuner, déjeuner, dîner, collation). Les quantités et valeurs nutritionnelles sont conservées exactement.
