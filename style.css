@@ -180,3 +180,6 @@ body[data-theme="dark"] .backup-panel{background:#17251e;border-color:#34483d}
 .preset-meal-tag{display:flex;align-items:center;flex:1;color:#b9d6c5;font-size:12px;font-weight:650}
 .favorite-add-preset{width:42px;height:42px;border:0;border-radius:12px;background:#245b3b;color:#fff;font-size:24px;font-weight:700}
 .preset-favorite .favorite-item-info small+small{margin-top:3px;line-height:1.45}
+
+/* V2.3.9 — destination libre pour tous les repas favoris */
+.preset-favorite .favorite-item-actions .preset-target-meal{flex:1;min-width:0}

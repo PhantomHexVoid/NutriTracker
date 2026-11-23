@@ -121,3 +121,5 @@ V2.3.6 : correction de la fermeture du bloc d’en-tête de la fenêtre aliment,
 V2.3.7 : correction de l’affichage de l’étoile Favoris dans la fenêtre de modification : le bouton est maintenant activé et visible pour un aliment déjà enregistré.
 
 V2.3.8 : possibilité d’enregistrer le contenu complet d’un repas en favori, comme plat réutilisable ou repas type (petit-déjeuner, déjeuner, dîner, collation). Les quantités et valeurs nutritionnelles sont conservées exactement.
+
+V2.3.9 : les repas favoris peuvent être ajoutés à n’importe quelle catégorie de repas de la journée, indépendamment de leur catégorie d’enregistrement. Les quantités restent inchangées.
