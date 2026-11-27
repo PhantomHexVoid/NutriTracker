@@ -123,3 +123,5 @@ V2.3.7 : correction de l’affichage de l’étoile Favoris dans la fenêtre de 
 V2.3.8 : possibilité d’enregistrer le contenu complet d’un repas en favori, comme plat réutilisable ou repas type (petit-déjeuner, déjeuner, dîner, collation). Les quantités et valeurs nutritionnelles sont conservées exactement.
 
 V2.3.9 : les repas favoris peuvent être ajoutés à n’importe quelle catégorie de repas de la journée, indépendamment de leur catégorie d’enregistrement. Les quantités restent inchangées.
+
+V2.4.0 : après scan ou recherche, calories et macros affichées pour la quantité consommée. Les valeurs sont modifiables; tout changement des grammes recalcule instantanément les quatre totaux. Les corrections servent de base au calcul.

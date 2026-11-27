@@ -6,6 +6,7 @@ let data=readStored('nt-days',{});
 let favorites=readStored('nt-favorites',[]);
 let mealFavorites=readStored('nt-meal-favorites',[]);
 let selectedDate=isoDate(new Date()), pendingFood=null, editingFoodId=null, foodValuesPer100=false;
+let nutritionPer100={kcal:0,protein:0,carbs:0,fat:0}, syncingNutrition=false;
 const meals=['Petit-déjeuner','Déjeuner','Dîner','Collation'];
 function isoDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function day(){if(!data[selectedDate])data[selectedDate]=[];return data[selectedDate]}
@@ -87,7 +88,7 @@ function renderHistory(){
   $('historyPanel').innerHTML=dates.length?dates.map(d=>{let c=totals(data[d]).calories;return `<div class="history-row"><span>${new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</span><div class="history-track"><i style="width:${Math.min(100,c/goals.calories*100)}%"></i></div><b>${Math.round(c)} kcal</b></div>`}).join(''):'<div class="empty">Ton historique apparaîtra ici dès tes premiers repas.</div>';
   $('fullHistory').innerHTML=dates.length?dates.map(d=>{let t=totals(data[d]);return `<div class="history-entry">${prettyDate(d)}<b>${Math.round(t.calories)} kcal</b><div class="hint">Protéines ${fmt(t.protein)} g · Glucides ${fmt(t.carbs)} g · Lipides ${fmt(t.fat)} g</div></div>`}).join(''):'<p class="hint">Aucune journée enregistrée pour le moment.</p>';
 }
-function openFood(){pendingFood=null;editingFoodId=null;updateFavoriteButton(null);foodValuesPer100=true;setFoodFormMode();activeFoodSource='generic';document.querySelectorAll('.source-tab').forEach(b=>b.classList.toggle('active',b.dataset.source==='generic'));$('foodName').value='';$('foodQty').value=100;$('foodKcal').value='';$('foodProtein').value='';$('foodCarbs').value='';$('foodFat').value='';$('foodSearch').value='';$('searchResults').innerHTML='';$('searchStatus').textContent='Recherche dans la base Ciqual 2025 (aliments génériques).';document.querySelector('[data-tab="search"]').click();$('foodDialog').showModal()}
+function openFood(){pendingFood=null;editingFoodId=null;updateFavoriteButton(null);foodValuesPer100=false;setFoodFormMode();activeFoodSource='generic';document.querySelectorAll('.source-tab').forEach(b=>b.classList.toggle('active',b.dataset.source==='generic'));$('foodName').value='';$('foodQty').value=100;setNutritionBase({kcal:0,protein:0,carbs:0,fat:0},100);$('foodSearch').value='';$('searchResults').innerHTML='';$('searchStatus').textContent='Recherche dans la base Ciqual 2025 (aliments génériques).';document.querySelector('[data-tab="search"]').click();$('foodDialog').showModal()}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('searchPane').hidden=b.dataset.tab!=='search';$('manualPane').hidden=b.dataset.tab!=='manual'});
 $('addBtn').onclick=openFood;
 let activeFoodSource='generic';
@@ -102,15 +103,39 @@ fetch('./ciqual-2025.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);
 // Normalize accents, punctuation and plurals for forgiving local search.
 function normFood(s){return String(s||'').toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
 function setFoodFormMode(){
-  const suffix=foodValuesPer100?' / 100 g':' (portion)';
+  const suffix=' (portion)';
   $('foodKcal').parentElement.firstChild.textContent='Calories'+suffix;
   $('foodProtein').parentElement.firstChild.textContent='Prot.'+suffix;
   $('foodCarbs').parentElement.firstChild.textContent='Gluc.'+suffix;
   $('foodFat').parentElement.firstChild.textContent='Lip.'+suffix;
   const hint=$('foodManualHint');
-  if(hint)hint.textContent='Renseigne les valeurs nutritionnelles pour 100 g, puis indique la quantité que tu as mangée. Le total sera calculé automatiquement.';
+  if(hint)hint.textContent='Les valeurs affichées correspondent à la quantité indiquée. Tu peux les corriger : si tu changes les grammes, tous les totaux se recalculent automatiquement.';
   $('saveFood').textContent=editingFoodId?'Enregistrer les modifications':'Ajouter au journal';
 }
+function setNutritionBase(values, qty=Number($('foodQty').value)||100){
+  nutritionPer100={kcal:Number(values.kcal)||0,protein:Number(values.protein)||0,carbs:Number(values.carbs)||0,fat:Number(values.fat)||0};
+  syncingNutrition=true; const factor=(Number(qty)||0)/100;
+  $('foodKcal').value=Number((nutritionPer100.kcal*factor).toFixed(2));
+  $('foodProtein').value=Number((nutritionPer100.protein*factor).toFixed(2));
+  $('foodCarbs').value=Number((nutritionPer100.carbs*factor).toFixed(2));
+  $('foodFat').value=Number((nutritionPer100.fat*factor).toFixed(2)); syncingNutrition=false;
+}
+function refreshNutritionForQuantity(){
+  if(syncingNutrition)return;
+  const factor=(Number($('foodQty').value)||0)/100; syncingNutrition=true;
+  $('foodKcal').value=Number((nutritionPer100.kcal*factor).toFixed(2));
+  $('foodProtein').value=Number((nutritionPer100.protein*factor).toFixed(2));
+  $('foodCarbs').value=Number((nutritionPer100.carbs*factor).toFixed(2));
+  $('foodFat').value=Number((nutritionPer100.fat*factor).toFixed(2)); syncingNutrition=false;
+}
+function updateNutritionBaseFromField(field,key){
+  if(syncingNutrition)return;
+  const factor=(Number($('foodQty').value)||0)/100;
+  if(factor>0)nutritionPer100[key]=(Number($(field).value)||0)/factor;
+}
+$('foodQty').addEventListener('input',refreshNutritionForQuantity);
+[['foodKcal','kcal'],['foodProtein','protein'],['foodCarbs','carbs'],['foodFat','fat']].forEach(([id,key])=>$(id).addEventListener('input',()=>updateNutritionBaseFromField(id,key)));
+
 function favoriteKey(item){return String(item.name||'').trim().toLocaleLowerCase('fr')+'|'+Number(item.qty||0)+'|'+Number(item.calories||0)+'|'+Number(item.protein||0)+'|'+Number(item.carbs||0)+'|'+Number(item.fat||0)}
 function isFavorite(item){const key=favoriteKey(item);return favorites.some(x=>favoriteKey(x)===key)}
 function updateFavoriteButton(item){
@@ -124,8 +149,8 @@ function updateFavoriteButton(item){
   btn.title=active?'Retirer des favoris':'Ajouter aux favoris';
 }
 function currentEditedFood(){
-  const qty=Number($('foodQty').value)||0, factor=qty/100;
-  return {name:$('foodName').value.trim(),qty,calories:Number($('foodKcal').value)*factor,protein:Number($('foodProtein').value)*factor,carbs:Number($('foodCarbs').value)*factor,fat:Number($('foodFat').value)*factor};
+  const qty=Number($('foodQty').value)||0;
+  return {name:$('foodName').value.trim(),qty,calories:Number($('foodKcal').value)||0,protein:Number($('foodProtein').value)||0,carbs:Number($('foodCarbs').value)||0,fat:Number($('foodFat').value)||0};
 }
 function renderFavorites(){
   const list=$('favoritesList');if(!list)return;
@@ -175,11 +200,10 @@ $('toggleFoodFavorite').onclick=()=>{
 };
 function editFood(id){
   const item=day().find(x=>x.id===id);if(!item)return;
-  editingFoodId=id;foodValuesPer100=true;pendingFood=null;setFoodFormMode();
-  const divisor=item.qty/100||1;
+  editingFoodId=id;foodValuesPer100=false;pendingFood=null;setFoodFormMode();
   $('foodName').value=item.name;$('foodQty').value=item.qty;
-  $('foodKcal').value=fmt(item.calories/divisor);$('foodProtein').value=fmt(item.protein/divisor);
-  $('foodCarbs').value=fmt(item.carbs/divisor);$('foodFat').value=fmt(item.fat/divisor);
+  const divisor=item.qty/100||1;
+  setNutritionBase({kcal:item.calories/divisor,protein:item.protein/divisor,carbs:item.carbs/divisor,fat:item.fat/divisor},item.qty);
   $('mealType').value=item.meal;
   updateFavoriteButton(item);
   $('searchResults').innerHTML='';$('searchStatus').textContent='Modifie les informations puis enregistre.';
@@ -187,9 +211,9 @@ function editFood(id){
 }
 function chooseFood(item){
   pendingFood={name:item.name,qty:100,kcal:Number(item.kcal)||0,protein:Number(item.protein)||0,carbs:Number(item.carbs)||0,fat:Number(item.fat)||0};
-  foodValuesPer100=true;setFoodFormMode();document.querySelector('[data-tab="manual"]').click();
-  $('foodName').value=item.name;$('foodQty').value=100;$('foodKcal').value=pendingFood.kcal;
-  $('foodProtein').value=pendingFood.protein;$('foodCarbs').value=pendingFood.carbs;$('foodFat').value=pendingFood.fat;
+  foodValuesPer100=false;setFoodFormMode();document.querySelector('[data-tab="manual"]').click();
+  $('foodName').value=item.name;$('foodQty').value=100;
+  setNutritionBase({kcal:pendingFood.kcal,protein:pendingFood.protein,carbs:pendingFood.carbs,fat:pendingFood.fat},100);
   $('searchStatus').textContent='Aliment sélectionné. Vérifie la quantité et les valeurs avant ajout.';
 }
 document.querySelectorAll('.source-tab').forEach(btn=>btn.onclick=()=>{
@@ -247,8 +271,7 @@ if(closeFoodDialog) closeFoodDialog.onclick=()=>{$('foodDialog').close()};
 $('saveFood').onclick=()=>{
   let name=$('foodName').value.trim(),qty=Number($('foodQty').value),kcal=Number($('foodKcal').value),p=Number($('foodProtein').value),c=Number($('foodCarbs').value),f=Number($('foodFat').value);
   if(!name||qty<=0||!Number.isFinite(kcal)||!Number.isFinite(p)||!Number.isFinite(c)||!Number.isFinite(f)){alert('Complète le nom, la quantité et les valeurs nutritionnelles.');return}
-  const factor=qty/100;
-  const values={name,qty,meal:$('mealType').value,calories:kcal*factor,protein:p*factor,carbs:c*factor,fat:f*factor};
+  const values={name,qty,meal:$('mealType').value,calories:kcal,protein:p,carbs:c,fat:f};
   if(editingFoodId){
     const item=day().find(x=>x.id===editingFoodId);
     if(item){
@@ -505,11 +528,10 @@ async function lookupFoodBarcode(raw){
     const protein=Number(n.proteins_100g)||0, carbs=Number(n.carbohydrates_100g)||0, fat=Number(n.fat_100g)||0;
     if(!kcal && !protein && !carbs && !fat)throw new Error('Valeurs nutritionnelles absentes');
     stopBarcodeScanner();$('scannerPanel').hidden=true;
-    foodValuesPer100=true;setFoodFormMode();
+    foodValuesPer100=false;setFoodFormMode();
     document.querySelector('[data-tab="manual"]').click();
     $('foodName').value=name+(p.brands?' — '+p.brands:'');
-    $('foodQty').value=100;$('foodKcal').value=Number(kcal.toFixed(1));
-    $('foodProtein').value=Number(protein.toFixed(1));$('foodCarbs').value=Number(carbs.toFixed(1));$('foodFat').value=Number(fat.toFixed(1));
+    $('foodQty').value=100;setNutritionBase({kcal,protein,carbs,fat},100);
     $('searchStatus').textContent='Produit trouvé. Vérifie les valeurs pour 100 g et indique la quantité consommée.';
   }catch(e){
     $('scannerStatus').textContent=e.message==='Produit introuvable'?'Produit non trouvé dans Open Food Facts. Tu peux saisir ses valeurs manuellement.':'Impossible de récupérer les valeurs nutritionnelles. Vérifie ta connexion ou saisis-les manuellement.';
