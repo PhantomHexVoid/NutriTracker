@@ -133,3 +133,7 @@ V2.5.0 : les moyennes des 7 derniers jours et les moyennes quotidiennes par sema
 V2.5.1 : Historique affiché en écran plein plutôt qu’en fenêtre modale. Correction de la comparaison hebdomadaire : la variation est affichée sur la semaine actuelle et compare les mêmes jours écoulés avec la semaine précédente, sans calculer de pourcentage sur une base presque nulle.
 
 V2.5.2 : barre de navigation réduite en hauteur et réaffichée dans l’écran Historique, avec les actions Journal, Historique et Objectifs.
+
+V2.5.3 : barre de navigation encore réduite, hauteur fixe de 42 px plus la zone de sécurité iPhone, icônes et libellés plus compacts.
+
+V2.5.4 : restauration de la taille originale des icônes et libellés de navigation. Seule la hauteur de la barre est réduite (48 px + zone de sécurité iPhone).

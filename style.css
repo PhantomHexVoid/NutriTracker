@@ -245,3 +245,69 @@ body[data-theme="dark"] .history-average strong{color:#8bc7a1}
 #historyDialog .history-bottom-nav .nav-item{color:#829188}
 #historyDialog .history-bottom-nav .nav-item.active{color:#a9d9b8}
 #historyDialog .dialog-shell{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+
+/* V2.5.3 — navigation nettement plus fine */
+.bottom-nav,
+#historyDialog .history-bottom-nav{
+  box-sizing:border-box;
+  height:calc(42px + env(safe-area-inset-bottom));
+  min-height:0;
+  padding:2px 12px env(safe-area-inset-bottom);
+  align-items:center;
+}
+.bottom-nav .nav-item,
+#historyDialog .history-bottom-nav .nav-item{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:0;
+  min-width:64px;
+  height:36px;
+  padding:0 6px;
+  font-size:13px;
+  line-height:14px;
+}
+.bottom-nav .nav-item span,
+#historyDialog .history-bottom-nav .nav-item span{
+  display:block;
+  margin:0;
+  font-size:8px;
+  line-height:10px;
+  font-weight:700;
+}
+#historyDialog .dialog-shell{
+  padding-bottom:calc(54px + env(safe-area-inset-bottom));
+}
+
+/* V2.5.4 — réduire uniquement le fond de la barre, garder les icônes d'origine */
+.bottom-nav,
+#historyDialog .history-bottom-nav{
+  box-sizing:border-box;
+  height:calc(48px + env(safe-area-inset-bottom));
+  min-height:0;
+  padding:4px 15px env(safe-area-inset-bottom);
+  align-items:center;
+}
+.bottom-nav .nav-item,
+#historyDialog .history-bottom-nav .nav-item{
+  display:grid;
+  gap:3px;
+  justify-items:center;
+  font-size:17px;
+  line-height:normal;
+  min-width:0;
+  height:auto;
+  padding:0;
+}
+.bottom-nav .nav-item span,
+#historyDialog .history-bottom-nav .nav-item span{
+  display:block;
+  margin:0;
+  font-size:9px;
+  line-height:normal;
+  font-weight:700;
+}
+#historyDialog .dialog-shell{
+  padding-bottom:calc(60px + env(safe-area-inset-bottom));
+}
