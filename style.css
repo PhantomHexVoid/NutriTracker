@@ -205,3 +205,24 @@ body[data-theme="dark"] .history-average strong{color:#8bc7a1}
 .week-change.down{background:#e5f6e9;color:#237b3b}
 .week-change.up{background:#ffebeb;color:#bd3434}
 .week-stat.current{background:var(--soft-green);border-radius:10px;padding:11px 9px;margin-top:8px;border:0}
+
+/* Historique en écran dédié, plutôt qu'en petite fenêtre modale */
+#historyDialog{
+  position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;max-height:100%;
+  border:0;border-radius:0;padding:0;background:var(--bg);color:var(--ink);
+  box-shadow:none;overflow-y:auto;overscroll-behavior:contain;
+}
+#historyDialog::backdrop{background:var(--bg)}
+#historyDialog>.dialog-shell{
+  width:min(100%,680px);min-height:100%;max-height:none;overflow:visible;
+  margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+  background:var(--bg);color:var(--ink);
+}
+#historyDialog .dialog-head{position:sticky;top:0;z-index:2;padding:8px 0 14px;margin:0 0 14px;background:var(--bg)}
+#historyDialog .close-btn{background:var(--soft-green);color:var(--ink)}
+#historyDialog .history-stats-card{background:var(--card);border-color:var(--line);color:var(--ink)}
+#historyDialog .history-entry{border-color:var(--line);color:var(--ink)}
+#historyDialog .backup-panel{background:var(--card);color:var(--ink);border-color:var(--line)}
+#historyDialog .backup-panel p,#historyDialog .hint{color:var(--muted)}
+#historyDialog .week-change.down{background:#e5f6e9;color:#237b3b}
+#historyDialog .week-change.up{background:#ffebeb;color:#bd3434}
