@@ -131,3 +131,5 @@ V2.4.1 : ajout dans le Journal, sous Historique récent, de la moyenne calorique
 V2.5.0 : les moyennes des 7 derniers jours et les moyennes quotidiennes par semaine (lundi-dimanche) sont regroupées dans l’onglet Historique. La semaine en cours est calculée du lundi jusqu’à aujourd’hui; les semaines terminées couvrent les 7 jours. Les jours sans repas comptent comme 0 kcal.
 
 V2.5.1 : Historique affiché en écran plein plutôt qu’en fenêtre modale. Correction de la comparaison hebdomadaire : la variation est affichée sur la semaine actuelle et compare les mêmes jours écoulés avec la semaine précédente, sans calculer de pourcentage sur une base presque nulle.
+
+V2.5.2 : barre de navigation réduite en hauteur et réaffichée dans l’écran Historique, avec les actions Journal, Historique et Objectifs.

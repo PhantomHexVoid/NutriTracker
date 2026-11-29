@@ -226,3 +226,22 @@ body[data-theme="dark"] .history-average strong{color:#8bc7a1}
 #historyDialog .backup-panel p,#historyDialog .hint{color:var(--muted)}
 #historyDialog .week-change.down{background:#e5f6e9;color:#237b3b}
 #historyDialog .week-change.up{background:#ffebeb;color:#bd3434}
+
+/* Barre de navigation compacte et présente aussi dans l'écran Historique */
+.bottom-nav{
+  min-height:0;
+  padding:6px 14px calc(6px + env(safe-area-inset-bottom));
+  align-items:center;
+}
+.nav-item{gap:2px;font-size:15px;line-height:1.05;padding:2px 10px}
+.nav-item span{font-size:9px;line-height:1.1}
+#historyDialog .history-bottom-nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:5;
+  display:flex;justify-content:space-around;align-items:center;
+  min-height:0;padding:6px 14px calc(6px + env(safe-area-inset-bottom));
+  background:#121b16f2;border-top:1px solid #2b3932;
+  backdrop-filter:blur(12px);
+}
+#historyDialog .history-bottom-nav .nav-item{color:#829188}
+#historyDialog .history-bottom-nav .nav-item.active{color:#a9d9b8}
+#historyDialog .dialog-shell{padding-bottom:calc(76px + env(safe-area-inset-bottom))}

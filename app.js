@@ -388,14 +388,28 @@ $('importConfirm').onclick=()=>{
   importPendingItems=[];importSelectedMeals=new Set();
 };
 
+function removeHistoryNav(){const nav=$('historyDialog').querySelector('.history-bottom-nav');if(nav)nav.remove()}
 function showHistory(){
   renderHistory();renderBackupStatus();
+  removeHistoryNav();
+  const nav=document.querySelector('.bottom-nav').cloneNode(true);
+  nav.classList.add('history-bottom-nav');
+  nav.querySelectorAll('.nav-item').forEach((btn,i)=>{
+    btn.classList.toggle('active',i===1);
+    btn.removeAttribute('id');
+    btn.addEventListener('click',()=>{
+      if(i===0){$('historyDialog').close();document.querySelector('.bottom-nav .nav-item:first-child').click()}
+      else if(i===1){renderHistory()}
+      else {$('historyDialog').close();$('navSettings').click()}
+    });
+  });
+  $('historyDialog').querySelector('.dialog-shell').appendChild(nav);
   $('historyDialog').showModal();
   document.body.classList.add('history-open');
 }
 $('historyBtn').onclick=$('navHistory').onclick=showHistory;
-$('closeHistory').onclick=()=>{$('historyDialog').close();document.body.classList.remove('history-open')};
-$('historyDialog').addEventListener('close',()=>document.body.classList.remove('history-open'));
+$('closeHistory').onclick=()=>{$('historyDialog').close();document.body.classList.remove('history-open');removeHistoryNav()};
+$('historyDialog').addEventListener('close',()=>{document.body.classList.remove('history-open');removeHistoryNav()});
 
 function backupPayload(){return {app:'NutriTracker by Phantom',format:1,createdAt:new Date().toISOString(),goals,data}}
 function downloadBackup(payload=backupPayload()){
