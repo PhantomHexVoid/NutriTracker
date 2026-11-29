@@ -85,7 +85,38 @@ $('copyConfirm').onclick=()=>{
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderHistory(){
   const dates=Object.keys(data).filter(d=>data[d]?.length).sort().reverse().slice(0,7);
-  $('historyPanel').innerHTML=dates.length?dates.map(d=>{let c=totals(data[d]).calories;return `<div class="history-row"><span>${new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</span><div class="history-track"><i style="width:${Math.min(100,c/goals.calories*100)}%"></i></div><b>${Math.round(c)} kcal</b></div>`}).join(''):'<div class="empty">Ton historique apparaîtra ici dès tes premiers repas.</div>';
+  const today=new Date();today.setHours(12,0,0,0);
+  let sevenDayCalories=0;
+  for(let i=0;i<7;i++){
+    const d=new Date(today);d.setDate(today.getDate()-i);
+    sevenDayCalories+=totals(data[isoDate(d)]||[]).calories;
+  }
+  const average=Math.round(sevenDayCalories/7);
+  const recentHtml=dates.length?dates.map(d=>{let c=totals(data[d]).calories;return `<div class="history-row"><span>${new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</span><div class="history-track"><i style="width:${Math.min(100,c/goals.calories*100)}%"></i></div><b>${Math.round(c)} kcal</b></div>`}).join(''):'<div class="empty">Ton historique apparaîtra ici dès tes premiers repas.</div>';
+  $('historyPanel').innerHTML=recentHtml;
+  const weekStart=(date)=>{const d=new Date(date);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d;};
+  const currentWeekStart=weekStart(today);
+  const weekCards=[];
+  for(let w=0;w<5;w++){
+    const start=new Date(currentWeekStart);start.setDate(start.getDate()-7*w);
+    const end=new Date(start);end.setDate(end.getDate()+6);
+    const isCurrent=w===0;
+    const days=isCurrent?Math.floor((today-start)/86400000)+1:7;
+    let total=0;
+    for(let i=0;i<days;i++){const d=new Date(start);d.setDate(start.getDate()+i);total+=totals(data[isoDate(d)]||[]).calories;}
+    const avg=Math.round(total/days);
+    const label=isCurrent?'Semaine actuelle':w===1?'Semaine précédente':`Il y a ${w} semaines`;
+    const dateLabel=`${start.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} – ${end.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}`;
+    let change='';
+    if(w===1){
+      const prevStart=new Date(start);prevStart.setDate(prevStart.getDate()-7);
+      let prevTotal=0;for(let i=0;i<7;i++){const d=new Date(prevStart);d.setDate(prevStart.getDate()+i);prevTotal+=totals(data[isoDate(d)]||[]).calories;}
+      const prevAvg=prevTotal/7;
+      if(prevAvg>0){const pct=((avg-prevAvg)/prevAvg)*100;change=`<span class="week-change ${pct<=0?'down':'up'}">${pct>0?'+':''}${pct.toFixed(1).replace('.',',')} %</span>`;}
+    }
+    weekCards.push(`<div class="week-stat ${isCurrent?'current':''}"><div class="week-label"><strong>${label}</strong><small>${dateLabel}</small></div><strong class="week-average">${avg.toLocaleString('fr-FR')} <small>kcal / jour</small></strong>${change}</div>`);
+  }
+  $('historyStats').innerHTML=`<section class="history-stats-card"><div class="eyebrow">MOYENNE MOBILE</div><div class="seven-day-stat"><span>Moyenne des 7 derniers jours</span><strong>${average.toLocaleString('fr-FR')} kcal <small>/ jour</small></strong></div></section><section class="history-stats-card"><div class="eyebrow">BILAN HEBDOMADAIRE</div><h3>Moyenne calorique quotidienne</h3><p class="hint">Semaines du lundi au dimanche</p>${weekCards.join('')}</section>`;
   $('fullHistory').innerHTML=dates.length?dates.map(d=>{let t=totals(data[d]);return `<div class="history-entry">${prettyDate(d)}<b>${Math.round(t.calories)} kcal</b><div class="hint">Protéines ${fmt(t.protein)} g · Glucides ${fmt(t.carbs)} g · Lipides ${fmt(t.fat)} g</div></div>`}).join(''):'<p class="hint">Aucune journée enregistrée pour le moment.</p>';
 }
 function openFood(){pendingFood=null;editingFoodId=null;updateFavoriteButton(null);foodValuesPer100=false;setFoodFormMode();activeFoodSource='generic';document.querySelectorAll('.source-tab').forEach(b=>b.classList.toggle('active',b.dataset.source==='generic'));$('foodName').value='';$('foodQty').value=100;setNutritionBase({kcal:0,protein:0,carbs:0,fat:0},100);$('foodSearch').value='';$('searchResults').innerHTML='';$('searchStatus').textContent='Recherche dans la base Ciqual 2025 (aliments génériques).';document.querySelector('[data-tab="search"]').click();$('foodDialog').showModal()}

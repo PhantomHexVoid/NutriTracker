@@ -183,3 +183,25 @@ body[data-theme="dark"] .backup-panel{background:#17251e;border-color:#34483d}
 
 /* V2.3.9 — destination libre pour tous les repas favoris */
 .preset-favorite .favorite-item-actions .preset-target-meal{flex:1;min-width:0}
+
+.history-average{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;padding:13px 2px 2px;border-top:1px solid var(--line);color:var(--ink);font-size:11px;font-weight:700}
+.history-average strong{white-space:nowrap;font-size:14px;color:var(--green)}
+.history-average small{font-size:10px;font-weight:500;color:var(--muted)}
+body[data-theme="dark"] .history-average{border-color:#2b3932;color:var(--ink)}
+body[data-theme="dark"] .history-average strong{color:#8bc7a1}
+
+/* Historique : moyennes glissantes et bilans hebdomadaires */
+.history-stats-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 12px}
+.history-stats-card h3{margin:5px 0 2px;font-size:15px}
+.seven-day-stat{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px;font-size:13px;font-weight:650}
+.seven-day-stat strong{font-size:17px;color:var(--green);white-space:nowrap}
+.seven-day-stat small,.week-average small{font-size:10px;color:var(--muted);font-weight:550}
+.week-stat{display:flex;align-items:center;gap:9px;padding:12px 2px;border-top:1px solid var(--line)}
+.week-label{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.week-label strong{font-size:12px}
+.week-label small{font-size:10px;color:var(--muted)}
+.week-average{font-size:14px;white-space:nowrap}
+.week-change{font-size:10px;font-weight:750;padding:5px 7px;border-radius:20px;white-space:nowrap}
+.week-change.down{background:#e5f6e9;color:#237b3b}
+.week-change.up{background:#ffebeb;color:#bd3434}
+.week-stat.current{background:var(--soft-green);border-radius:10px;padding:11px 9px;margin-top:8px;border:0}

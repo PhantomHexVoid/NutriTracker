@@ -125,3 +125,7 @@ V2.3.8 : possibilité d’enregistrer le contenu complet d’un repas en favori,
 V2.3.9 : les repas favoris peuvent être ajoutés à n’importe quelle catégorie de repas de la journée, indépendamment de leur catégorie d’enregistrement. Les quantités restent inchangées.
 
 V2.4.0 : après scan ou recherche, calories et macros affichées pour la quantité consommée. Les valeurs sont modifiables; tout changement des grammes recalcule instantanément les quatre totaux. Les corrections servent de base au calcul.
+
+V2.4.1 : ajout dans le Journal, sous Historique récent, de la moyenne calorique quotidienne des 7 derniers jours calendaires (aujourd’hui inclus). Les jours sans repas enregistré comptent comme 0 kcal dans cette moyenne.
+
+V2.5.0 : les moyennes des 7 derniers jours et les moyennes quotidiennes par semaine (lundi-dimanche) sont regroupées dans l’onglet Historique. La semaine en cours est calculée du lundi jusqu’à aujourd’hui; les semaines terminées couvrent les 7 jours. Les jours sans repas comptent comme 0 kcal.
