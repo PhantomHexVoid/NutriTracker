@@ -337,3 +337,25 @@ body[data-theme="dark"] .history-average strong{color:#8bc7a1}
 #historyDialog .dialog-shell{
   padding-bottom:calc(50px + env(safe-area-inset-bottom)) !important;
 }
+
+/* V2.5.6 — recentrer verticalement chaque groupe icône + libellé */
+.bottom-nav,
+#historyDialog .history-bottom-nav{
+  align-items:center !important;
+}
+.bottom-nav .nav-item,
+#historyDialog .history-bottom-nav .nav-item{
+  display:flex !important;
+  flex-direction:column !important;
+  justify-content:center !important;
+  align-items:center !important;
+  align-self:center !important;
+  height:100% !important;
+  min-height:38px !important;
+  margin:0 !important;
+  transform:none !important;
+}
+.bottom-nav .nav-item span,
+#historyDialog .history-bottom-nav .nav-item span{
+  margin:0 !important;
+}
