@@ -141,3 +141,5 @@ V2.5.4 : restauration de la taille originale des icônes et libellés de navigat
 V2.5.5 : réduction supplémentaire de la hauteur de la barre de navigation (38 px + zone de sécurité iPhone), en conservant exactement la taille des icônes (17 px) et des libellés (9 px).
 
 V2.5.6 : recentrage vertical des groupes icône + libellé dans la barre de navigation, sans réduction de taille.
+
+V2.5.7 : barre de navigation fixée à 72 px réels (sans ajouter la safe-area à sa hauteur), icônes et libellés centrés verticalement et conservés à leur taille d’origine.
