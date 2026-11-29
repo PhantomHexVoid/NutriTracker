@@ -311,3 +311,29 @@ body[data-theme="dark"] .history-average strong{color:#8bc7a1}
 #historyDialog .dialog-shell{
   padding-bottom:calc(60px + env(safe-area-inset-bottom));
 }
+
+/* V2.5.5 — barre plus basse, sans toucher à la taille des icônes */
+.bottom-nav,
+#historyDialog .history-bottom-nav{
+  box-sizing:border-box !important;
+  height:calc(38px + env(safe-area-inset-bottom)) !important;
+  min-height:0 !important;
+  padding:0 15px env(safe-area-inset-bottom) !important;
+  align-items:center !important;
+}
+.bottom-nav .nav-item,
+#historyDialog .history-bottom-nav .nav-item{
+  font-size:17px !important;
+  line-height:normal !important;
+  gap:3px !important;
+  padding:0 !important;
+  height:auto !important;
+}
+.bottom-nav .nav-item span,
+#historyDialog .history-bottom-nav .nav-item span{
+  font-size:9px !important;
+  line-height:normal !important;
+}
+#historyDialog .dialog-shell{
+  padding-bottom:calc(50px + env(safe-area-inset-bottom)) !important;
+}
