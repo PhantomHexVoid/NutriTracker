@@ -397,3 +397,43 @@ body{padding-bottom:82px !important}
 #historyDialog .dialog-shell{
   padding-bottom:82px !important;
 }
+
+/* V2.5.8 — barre de navigation au placement standard iOS */
+.bottom-nav,
+#historyDialog .history-bottom-nav{
+  box-sizing:border-box !important;
+  height:calc(49px + env(safe-area-inset-bottom)) !important;
+  min-height:calc(49px + env(safe-area-inset-bottom)) !important;
+  max-height:calc(49px + env(safe-area-inset-bottom)) !important;
+  padding:0 15px env(safe-area-inset-bottom) !important;
+  display:flex !important;
+  align-items:stretch !important;
+  justify-content:space-around !important;
+}
+.bottom-nav .nav-item,
+#historyDialog .history-bottom-nav .nav-item{
+  display:grid !important;
+  grid-template-rows:20px 12px !important;
+  align-content:center !important;
+  justify-items:center !important;
+  align-self:stretch !important;
+  height:49px !important;
+  min-height:49px !important;
+  margin:0 !important;
+  padding:0 !important;
+  gap:3px !important;
+  font-size:17px !important;
+  line-height:20px !important;
+}
+.bottom-nav .nav-item span,
+#historyDialog .history-bottom-nav .nav-item span{
+  display:block !important;
+  margin:0 !important;
+  font-size:9px !important;
+  line-height:12px !important;
+  font-weight:700 !important;
+}
+body{padding-bottom:calc(49px + env(safe-area-inset-bottom)) !important}
+#historyDialog .dialog-shell{
+  padding-bottom:calc(65px + env(safe-area-inset-bottom)) !important;
+}
