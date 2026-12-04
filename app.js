@@ -97,19 +97,20 @@ function renderHistory(){
   const weekStart=(date)=>{const d=new Date(date);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d;};
   const currentWeekStart=weekStart(today);
   const weekCards=[];
-  // Compare the current week with the same elapsed weekdays of the previous week.
-  let currentTotal=0, previousComparableTotal=0;
+  // Les moyennes hebdomadaires ne comptent que les jours avec un total calorique enregistré.
+  const dayCalories=(date)=>totals(data[isoDate(date)]||[]).calories;
+  let currentTotal=0,currentActiveDays=0,previousComparableTotal=0,previousComparableActiveDays=0;
   const elapsedDays=Math.floor((today-currentWeekStart)/86400000)+1;
   for(let i=0;i<elapsedDays;i++){
     const d=new Date(currentWeekStart);d.setDate(currentWeekStart.getDate()+i);
-    currentTotal+=totals(data[isoDate(d)]||[]).calories;
+    const c=dayCalories(d);if(c>0){currentTotal+=c;currentActiveDays++;}
     const prev=new Date(d);prev.setDate(d.getDate()-7);
-    previousComparableTotal+=totals(data[isoDate(prev)]||[]).calories;
+    const pc=dayCalories(prev);if(pc>0){previousComparableTotal+=pc;previousComparableActiveDays++;}
   }
-  const comparableCurrentAvg=currentTotal/elapsedDays;
-  const comparablePreviousAvg=previousComparableTotal/elapsedDays;
+  const comparableCurrentAvg=currentActiveDays?currentTotal/currentActiveDays:0;
+  const comparablePreviousAvg=previousComparableActiveDays?previousComparableTotal/previousComparableActiveDays:0;
   let currentChange='';
-  if(comparablePreviousAvg>0){
+  if(comparablePreviousAvg>0&&currentActiveDays>0){
     const pct=((comparableCurrentAvg-comparablePreviousAvg)/comparablePreviousAvg)*100;
     currentChange=`<span class="week-change ${pct<=0?'down':'up'}">${pct>0?'+':''}${pct.toFixed(1).replace('.',',')} %</span>`;
   }
@@ -118,13 +119,18 @@ function renderHistory(){
     const end=new Date(start);end.setDate(end.getDate()+6);
     const isCurrent=w===0;
     const days=isCurrent?elapsedDays:7;
-    let total=0;
-    for(let i=0;i<days;i++){const d=new Date(start);d.setDate(start.getDate()+i);total+=totals(data[isoDate(d)]||[]).calories;}
-    const avg=Math.round(total/days);
+    let total=0,activeDays=0;
+    for(let i=0;i<days;i++){
+      const d=new Date(start);d.setDate(start.getDate()+i);
+      const c=dayCalories(d);if(c>0){total+=c;activeDays++;}
+    }
+    const avg=activeDays?Math.round(total/activeDays):null;
     const label=isCurrent?'Semaine actuelle':w===1?'Semaine précédente':`Il y a ${w} semaines`;
     const dateLabel=`${start.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} – ${end.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}`;
     const change=isCurrent?currentChange:'';
-    weekCards.push(`<div class="week-stat ${isCurrent?'current':''}"><div class="week-label"><strong>${label}</strong><small>${dateLabel}</small></div><strong class="week-average">${avg.toLocaleString('fr-FR')} <small>kcal / jour</small></strong>${change}</div>`);
+    const avgLabel=avg===null?'—':avg.toLocaleString('fr-FR');
+    const dayLabel=`${activeDays} jour${activeDays>1?'s':''} renseigné${activeDays>1?'s':''}`;
+    weekCards.push(`<div class="week-stat ${isCurrent?'current':''}"><div class="week-label"><strong>${label}</strong><small>${dateLabel} · ${dayLabel}</small></div><strong class="week-average">${avgLabel} <small>kcal / jour</small></strong>${change}</div>`);
   }
   $('historyStats').innerHTML=`<section class="history-stats-card"><div class="eyebrow">MOYENNE MOBILE</div><div class="seven-day-stat"><span>Moyenne des 7 derniers jours</span><strong>${average.toLocaleString('fr-FR')} kcal <small>/ jour</small></strong></div></section><section class="history-stats-card"><div class="eyebrow">BILAN HEBDOMADAIRE</div><h3>Moyenne calorique quotidienne</h3><p class="hint">Semaines du lundi au dimanche</p>${weekCards.join('')}</section>`;
   $('fullHistory').innerHTML=dates.length?dates.map(d=>{let t=totals(data[d]);return `<div class="history-entry">${prettyDate(d)}<b>${Math.round(t.calories)} kcal</b><div class="hint">Protéines ${fmt(t.protein)} g · Glucides ${fmt(t.carbs)} g · Lipides ${fmt(t.fat)} g</div></div>`}).join(''):'<p class="hint">Aucune journée enregistrée pour le moment.</p>';
@@ -196,9 +202,20 @@ function currentEditedFood(){
 function renderFavorites(){
   const list=$('favoritesList');if(!list)return;
   $('favoritesEmpty').hidden=(favorites.length+mealFavorites.length)>0;
-  const foodHtml=favorites.map((item,index)=>`<div class="favorite-item"><div class="favorite-item-info"><strong>☆ ${esc(item.name)}</strong><small>${item.qty} g · ${Math.round(item.calories)} kcal · P ${fmt(item.protein)} g · G ${fmt(item.carbs)} g · L ${fmt(item.fat)} g</small></div><div class="favorite-item-actions"><select class="favorite-meal" data-index="${index}" aria-label="Choisir le repas"><option>Petit-déjeuner</option><option>Déjeuner</option><option>Dîner</option><option>Collation</option></select><button type="button" class="favorite-add" data-index="${index}" aria-label="Ajouter ${esc(item.name)}">＋</button></div></div>`).join('');
-  const presetHtml=mealFavorites.map((preset,index)=>`<div class="favorite-item preset-favorite"><div class="favorite-item-info"><strong>🍽️ ${esc(preset.name)}</strong><small>${esc(preset.type==='plat'?'Plat':preset.type)} · ${preset.items.length} aliment${preset.items.length>1?'s':''} · ${Math.round(totals(preset.items).calories)} kcal</small><small>${preset.items.map(x=>esc(x.name)+' ('+x.qty+' g)').join(' · ')}</small></div><div class="favorite-item-actions"><select class="preset-target-meal" data-index="${index}" aria-label="Choisir le repas"><option ${preset.type==='Petit-déjeuner'?'selected':''}>Petit-déjeuner</option><option ${preset.type==='Déjeuner'?'selected':''}>Déjeuner</option><option ${preset.type==='Dîner'?'selected':''}>Dîner</option><option ${preset.type==='Collation'?'selected':''}>Collation</option></select><button type="button" class="favorite-add-preset" data-index="${index}" aria-label="Ajouter ${esc(preset.name)}">＋</button></div></div>`).join('');
+  const foodHtml=favorites.map((item,index)=>`<div class="favorite-item"><div class="favorite-item-info"><strong>☆ ${esc(item.name)}</strong><small>${item.qty} g · ${Math.round(item.calories)} kcal · P ${fmt(item.protein)} g · G ${fmt(item.carbs)} g · L ${fmt(item.fat)} g</small></div><div class="favorite-item-actions"><select class="favorite-meal" data-index="${index}" aria-label="Choisir le repas"><option>Petit-déjeuner</option><option>Déjeuner</option><option>Dîner</option><option>Collation</option></select><button type="button" class="favorite-add" data-index="${index}" aria-label="Ajouter ${esc(item.name)}">＋</button><button type="button" class="favorite-delete" data-kind="food" data-index="${index}" aria-label="Supprimer ${esc(item.name)} des favoris">×</button></div></div>`).join('');
+  const presetHtml=mealFavorites.map((preset,index)=>`<div class="favorite-item preset-favorite"><div class="favorite-item-info"><strong>🍽️ ${esc(preset.name)}</strong><small>${esc(preset.type==='plat'?'Plat':preset.type)} · ${preset.items.length} aliment${preset.items.length>1?'s':''} · ${Math.round(totals(preset.items).calories)} kcal</small><small>${preset.items.map(x=>esc(x.name)+' ('+x.qty+' g)').join(' · ')}</small></div><div class="favorite-item-actions"><select class="preset-target-meal" data-index="${index}" aria-label="Choisir le repas"><option ${preset.type==='Petit-déjeuner'?'selected':''}>Petit-déjeuner</option><option ${preset.type==='Déjeuner'?'selected':''}>Déjeuner</option><option ${preset.type==='Dîner'?'selected':''}>Dîner</option><option ${preset.type==='Collation'?'selected':''}>Collation</option></select><button type="button" class="favorite-add-preset" data-index="${index}" aria-label="Ajouter ${esc(preset.name)}">＋</button><button type="button" class="favorite-delete" data-kind="meal" data-index="${index}" aria-label="Supprimer ${esc(preset.name)} des favoris">×</button></div></div>`).join('');
   list.innerHTML=foodHtml+presetHtml;
+  document.querySelectorAll('.favorite-delete').forEach(btn=>btn.onclick=()=>{
+    const index=Number(btn.dataset.index);
+    if(btn.dataset.kind==='food'){
+      favorites.splice(index,1);
+      localStorage.setItem('nt-favorites',JSON.stringify(favorites));
+    }else{
+      mealFavorites.splice(index,1);
+      localStorage.setItem('nt-meal-favorites',JSON.stringify(mealFavorites));
+    }
+    renderFavorites();
+  });
   document.querySelectorAll('.favorite-add').forEach(btn=>btn.onclick=()=>{
     const item=favorites[Number(btn.dataset.index)];if(!item)return;
     const select=document.querySelector(`.favorite-meal[data-index="${btn.dataset.index}"]`);

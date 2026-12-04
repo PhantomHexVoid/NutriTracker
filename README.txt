@@ -145,3 +145,5 @@ V2.5.6 : recentrage vertical des groupes icône + libellé dans la barre de navi
 V2.5.7 : barre de navigation fixée à 72 px réels (sans ajouter la safe-area à sa hauteur), icônes et libellés centrés verticalement et conservés à leur taille d’origine.
 
 V2.5.8 : retour à un placement standard de barre d’application mobile : hauteur utile 49 px + zone de sécurité iPhone, icônes de 17 px et libellés de 9 px centrés dans la zone utile. Les anciennes règles de positionnement sont neutralisées.
+
+V2.5.9 : possibilité de supprimer un favori alimentaire ou un repas favori depuis la liste des favoris. Les moyennes hebdomadaires sont calculées uniquement sur les jours avec calories enregistrées; les jours vides ne sont pas comptés et le nombre de jours renseignés est affiché. La comparaison de la semaine actuelle se fait sur les jours écoulés et renseignés de chaque semaine.
